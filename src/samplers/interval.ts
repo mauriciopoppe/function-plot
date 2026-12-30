@@ -209,9 +209,10 @@ function interval2d(samplerParams: SamplerParams): IntervalSamplerResult {
   const y = { lo: yDomain[0], hi: yDomain[1] }
   const samples: IntervalSamplerResultGroup = []
   // 1 px
-  rectEps = xScale.invert(1) - xScale.invert(0)
+  const dx = xScale.invert(1) - xScale.invert(0)
+  rectEps = Math.abs(dx)
   quadTree.call(samples, x, y, samplerParams.d)
-  ;(samples as any).scaledDx = 1
+  ;(samples as any).scaledDx = Math.sign(dx)
   return [samples]
 }
 

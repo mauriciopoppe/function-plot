@@ -119,3 +119,24 @@ describe('interval sampler', () => {
     })
   })
 })
+
+describe('implicit curves on inverted axes', () => {
+  it('samples the same circle cells and mirrors the horizontal pixel offset', () => {
+    function circle(invert: boolean) {
+      return syncSamplerInterval({
+        d: { fn: 'x * x + y * y - 1', fnType: 'implicit' },
+        range: [-5, 5],
+        xScale: xScale.copy().range(invert ? [width, 0] : [0, width]),
+        yScale,
+        xAxis: { type: 'linear', invert },
+        yAxis: { type: 'linear' },
+        nSamples: width
+      })[0]
+    }
+    const normal = circle(false)
+    const mirrored = circle(true)
+    expect(normal.length).toBeGreaterThan(0)
+    expect([...mirrored]).toEqual([...normal])
+    expect(mirrored.scaledDx).toBe(-normal.scaledDx)
+  })
+})
